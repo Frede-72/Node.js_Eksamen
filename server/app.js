@@ -13,7 +13,7 @@ let files = [];
 
 app.post("/api/hands", (req, res) => {
     files.push(req.body.hand);
-    res.send({ data: req.body });
+    res.send({ data: files.length });
 });
 
 app.get("/api/hands", (req, res) => {
