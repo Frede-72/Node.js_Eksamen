@@ -12,7 +12,7 @@ app.use(cors({
 let files = [];
 
 app.post("/api/hands", (req, res) => {
-    files.push(req.body.hand);
+    extractHandInformation(req.body.hand);
     res.send({ data: files.length });
 });
 
@@ -20,6 +20,58 @@ app.get("/api/hands", (req, res) => {
     res.send({ data: files });
 });
 
+function extractHandInformation(hand) {
+    let info;
+    let preflop;
+    let flop;
+    let turn;
+    let river;
+    let showdown;
+    let summary;
+    [info,hand] = hand.split("*** HOLE CARDS ***");
+    if(hand.includes("*** FLOP ***")){
+        [preflop, hand] = hand.split("*** FLOP ***");
+
+        if(hand.includes("*** TURN ***")){
+            [flop, hand] = hand.split("*** TURN ***");
+
+            if(hand.includes("*** RIVER ***")) {
+                [turn, hand] = hand.split("*** RIVER ***");
+
+                if(hand.includes("*** SHOWDOWN ***")) {
+                    [river, hand] = hand.split("*** SHOWDOWN ***");
+                    [showdown, summary] = hand.split("*** SUMMARY ***");
+                } else {
+                    [river, summary] = hand.split("*** SUMMARY ***");
+                }
+            } else {
+                [turn, summary] = hand.split("*** SUMMARY ***");
+            }
+        } else {
+            [flop, summary] = hand.split("*** SUMMARY ***");
+        }
+    } else {
+        [preflop, summary] = hand.split("*** SUMMARY ***");
+    }
+
+    let handObject = {
+        info,
+        preflop,
+        flop,
+        turn,
+        river,
+        showdown,
+        summary,
+    }
+
+    console.log(handObject);
+
+    // console.log("____Info____", info, "____PREFLOP_____", preflop, "____FLOP____", flop,
+    //     "____TURN____", turn, "____RIVER____", river, "____SHOWDOWN____", showdown,
+    //     "____SUMMARY____", summary,  
+    // );
+    files.push(handObject);
+}
 
 const PORT = 8080;
 
